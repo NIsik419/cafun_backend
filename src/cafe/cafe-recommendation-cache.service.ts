@@ -6,12 +6,14 @@ interface RawCafeVectorData {
   cafe_id: string;
   vector: number[];
   keyword_counts: Record<string, number> | null;
+  convenience: Record<string, boolean> | null;
 }
 
 // Map에 저장할 카페별 메타데이터 인터페이스
 export interface CafeCacheMetadata {
   index: number; // Float32Array 내 해당 카페 벡터의 시작 인덱스
   keywordCounts: Record<string, number>;
+  conveniences: Record<string, boolean>;
 }
 
 @Injectable()
@@ -52,12 +54,14 @@ export class CafeRecommendationCacheService implements OnApplicationBootstrap {
     // 1. 엔티티 객체 생성 오버헤드를 막기 위한 Raw Query 실행
     // LEFT JOIN을 사용하여 메타데이터가 없는 카페도 벡터 연산에는 포함되도록 보장
     const rawData: RawCafeVectorData[] = await this.dataSource.query(`
-      SELECT 
-        v.cafe_id, 
-        v.vector, 
-        m.keyword_counts 
+      SELECT
+        v.cafe_id,
+        v.vector,
+        m.keyword_counts,
+        c.convenience
       FROM cafe_aspect_vectors v
       LEFT JOIN cafe_metadata m ON v.cafe_id = m.cafe_id
+      LEFT JOIN cafes c ON v.cafe_id = c.id
     `);
 
     const numCafes = rawData.length;
@@ -90,6 +94,7 @@ export class CafeRecommendationCacheService implements OnApplicationBootstrap {
       this.cafeMetadataMap.set(cafeId, {
         index: startIndex,
         keywordCounts: row.keyword_counts || {},
+        conveniences: row.convenience || {},
       });
     }
 

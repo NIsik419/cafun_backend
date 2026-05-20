@@ -27,7 +27,7 @@ export class CafeService {
         limit: number = 20,
         conveniences: string[] = [],
     ): Promise<{ cafes: CafeWithTopKeywords[]; totalCount: number; totalPages: number }> {
-        let allRecommendedIds = await this.aiModelAdapter.getRecommendedCafeIds(aspectVector);
+        const allRecommendedIds = await this.aiModelAdapter.getRecommendedCafeIds(aspectVector, conveniences);
 
         const { cafes, totalCount, totalPages } = await this.fetchAndSortPaginatedCafes(allRecommendedIds, page, limit);
         const enrichedCafes = this.enrichCafesWithTopKeywords(cafes);
@@ -43,7 +43,7 @@ export class CafeService {
         limit: number = 20,
         conveniences: string[] = [],
     ): Promise<{ cafes: CafeWithTopKeywords[]; totalCount: number; totalPages: number }> {
-        let allRecommendedIds = await this.aiModelAdapter.getRecommendedCafeIdsWithKeywords(aspectVector, keywords, conveniences);
+        const allRecommendedIds = await this.aiModelAdapter.getRecommendedCafeIdsWithKeywords(aspectVector, keywords, conveniences);
 
         const { cafes, totalCount, totalPages } = await this.fetchAndSortPaginatedCafes(allRecommendedIds, page, limit);
         const enrichedCafes = this.enrichCafesWithTopKeywords(cafes);

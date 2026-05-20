@@ -8,11 +8,15 @@ const DIMENSION = 12;
 export class LocalAiRecommendationAdapter implements AiRecommendationPort {
   constructor(private readonly cacheService: CafeRecommendationCacheService) {}
 
-  async getRecommendedCafeIds(aspectVector: number[]): Promise<string[]> {
+  async getRecommendedCafeIds(aspectVector: number[], conveniences: string[] = []): Promise<string[]> {
     const results: { cafeId: string; score: number }[] = [];
     const vectors = this.cacheService.aspectVectors;
 
     for (const [cafeId, metadata] of this.cacheService.cafeMetadataMap) {
+      if (conveniences.some(conv => metadata.conveniences[conv] !== true)) {
+        continue;
+      }
+
       let score = 0;
       const { index } = metadata;
 
@@ -35,7 +39,7 @@ export class LocalAiRecommendationAdapter implements AiRecommendationPort {
   async getRecommendedCafeIdsWithKeywords(
     aspectVector: number[],
     keywords: string[],
-    conveniences: string[],
+    conveniences: string[] = [],
   ): Promise<string[]> {
     const results: { cafeId: string; keywordScore: number; aspectScore: number }[] = [];
     const vectors = this.cacheService.aspectVectors;
@@ -43,16 +47,7 @@ export class LocalAiRecommendationAdapter implements AiRecommendationPort {
     for (const [cafeId, metadata] of this.cacheService.cafeMetadataMap) {
       const { index, keywordCounts } = metadata;
 
-      // 요구하는 편의시설 중 하나라도 없거나 값이 0이면 즉시 다음 카페로 넘어감
-      let missingConvenience = false;
-      for (const conv of conveniences) {
-        if (!keywordCounts[conv]) { 
-          missingConvenience = true;
-          break;
-        }
-      }
-      
-      if (missingConvenience) {
+      if (conveniences.some(conv => metadata.conveniences[conv] !== true)) {
         continue;
       }
 
